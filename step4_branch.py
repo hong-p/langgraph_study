@@ -1,0 +1,61 @@
+"""Step 4: 조건부 분기 — 입력에 계산이 필요한지 보고 경로를 나눈다.
+
+핵심: add_conditional_edges + 순수 라우터 함수(needs_calc).
+계산 경로는 calculator 도구를, 일반 경로는 LLM 답변을 사용한다.
+"""
+
+import re
+from typing import TypedDict
+
+from langgraph.graph import START, END, StateGraph
+from langchain_core.messages import HumanMessage
+
+from llm import get_llm
+from tools import calculator
+
+
+class State(TypedDict):
+    question: str
+    answer: str
+
+
+def needs_calc(question: str) -> str:
+    """숫자와 산술 연산자가 함께 있으면 'calc', 아니면 'answer'."""
+    has_digit = bool(re.search(r"\d", question))
+    has_op = bool(re.search(r"[+\-*/]", question))
+    return "calc" if (has_digit and has_op) else "answer"
+
+
+def route(state: State) -> str:
+    return needs_calc(state["question"])
+
+
+def calc_node(state: State) -> dict:
+    """질문에서 산술식을 추출해 calculator로 계산한다."""
+    expr = re.sub(r"[^0-9+\-*/.() ]", "", state["question"]).strip()
+    result = calculator.invoke({"expression": expr})
+    return {"answer": f"계산 결과: {result}"}
+
+
+def answer_node(state: State) -> dict:
+    """일반 질문은 LLM이 답한다."""
+    llm = get_llm()
+    resp = llm.invoke([HumanMessage(content=state["question"])])
+    return {"answer": resp.content}
+
+
+def build_graph():
+    graph = StateGraph(State)
+    graph.add_node("calc", calc_node)
+    graph.add_node("answer", answer_node)
+    graph.add_conditional_edges(START, route, {"calc": "calc", "answer": "answer"})
+    graph.add_edge("calc", END)
+    graph.add_edge("answer", END)
+    return graph.compile()
+
+
+if __name__ == "__main__":
+    app = build_graph()
+    for q in ["12 * 12 알려줘", "랭그래프 장점 한 가지만 말해줘"]:
+        out = app.invoke({"question": q, "answer": ""})
+        print(f"Q: {q}\nA: {out['answer']}\n")
