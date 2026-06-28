@@ -333,6 +333,7 @@ app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
   <li>입력을 보고 경로 선택 — 계산 필요하면 도구, 아니면 LLM</li>
   <li><code>add_conditional_edges</code> + 순수 라우터 함수(<code>needs_calc</code>)</li>
   <li>라우터는 LLM 없이 동작 → 단위 테스트 가능</li>
+  <li>도구(<code>calculator</code>)는 공용 모듈로 빼지 않고 이 파일에 직접 정의</li>
 </ul>
 
 <div class="diagram">
@@ -383,7 +384,7 @@ graph.add_conditional_edges(START, route,
 <h2 id="step5">Step 5 — ReAct 에이전트 루프 <span class="tag">진짜 에이전트</span></h2>
 <ul>
   <li>진짜 제대로 된 에이전트</li>
-  <li>도구 3개(<code>calculator</code>, <code>write_note</code>, <code>read_note</code>) 활용</li>
+  <li>도구 3개(<code>calculator</code>, <code>write_note</code>, <code>read_note</code>) 활용 — 이 파일에 직접 정의</li>
   <li>agent ⇄ tool 간 순환 그래프 + 컨디셔널 조합</li>
   <li>순환 돌다가 <strong>도구 그만 부르면</strong> 또는 <strong>반복 한도(<code>MAX_STEPS</code>) 도달</strong>이면 종료 (무한루프 방지)</li>
 </ul>

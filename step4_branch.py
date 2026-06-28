@@ -2,16 +2,54 @@
 
 핵심: add_conditional_edges + 순수 라우터 함수(needs_calc).
 계산 경로는 calculator 도구를, 일반 경로는 LLM 답변을 사용한다.
+
+도구는 이 단계에서 직접 들고 있는다(공용 모듈로 빼지 않음).
 """
 
+import ast
+import operator
 import re
 from typing import TypedDict
 
 from langgraph.graph import START, END, StateGraph
 from langchain_core.messages import HumanMessage
+from langchain_core.tools import tool
 
 from llm import get_llm, configure_from_cli, log_messages
-from tools import calculator
+
+# 허용 연산자만 매핑 (안전한 계산기)
+_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
+    ast.Mod: operator.mod,
+    ast.USub: operator.neg,
+    ast.UAdd: operator.pos,
+}
+
+
+def _eval(node: ast.AST) -> float:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+        return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
+        return _OPS[type(node.op)](_eval(node.operand))
+    raise ValueError("허용되지 않은 식")
+
+
+@tool
+def calculator(expression: str) -> str:
+    """산술식을 계산한다. 예: '3 * 7'. + - * / ** % 만 지원."""
+    try:
+        result = _eval(ast.parse(expression, mode="eval").body)
+        if isinstance(result, float) and result.is_integer():
+            result = int(result)
+        return str(result)
+    except Exception:
+        return f"오류: '{expression}' 는 계산할 수 없습니다."
 
 
 class State(TypedDict):

@@ -122,9 +122,8 @@ pytest -v
 
 | 파일 | 역할 |
 |------|------|
-| `llm.py` | `LLM_PROFILE` 기반 공용 LLM 생성 |
-| `tools.py` | calculator, write_note, read_note (`notes/` 제한) |
-| `step1_simple.py` ~ `step5_agent.py` | 단계별 예제 |
+| `llm.py` | `LLM_PROFILE` 기반 공용 LLM 생성 + 프롬프트 로그 |
+| `step1_simple.py` ~ `step5_agent.py` | 단계별 예제 (각 단계가 쓰는 도구를 직접 들고 있음) |
 | `tests/` | 단위 테스트 |
 | `docs.html` | 코드 설명 문서 (브라우저로 열기, 인터넷 불필요) |
 
