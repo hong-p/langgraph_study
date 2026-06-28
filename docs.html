@@ -148,7 +148,13 @@ cp .env.example .env   # LLM_PROFILE, API 키 채우기</code></pre>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
 <pre><code># .env 없이 CLI 인자로 바로 실행
+
+# OpenAI gpt-4o-mini
 python step1_simple.py --profile test --model gpt-4o-mini --api-key sk-...
+
+# 로컬 LLM (Ollama, OpenAI 호환) — endpoint 프로파일 + base_url
+python step1_simple.py --profile endpoint --model qwen2.5 \
+    --api-key ollama --base-url http://localhost:11434/v1
 
 # 회사 Qwen
 python step5_agent.py --profile endpoint --model qwen2.5-32b-instruct \

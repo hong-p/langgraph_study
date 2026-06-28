@@ -64,6 +64,32 @@ python step4_branch.py    # 조건부 분기 (라우팅)
 python step5_agent.py     # ReAct 에이전트 루프 (도구 3개)
 ```
 
+```bash
+# gpt test
+python3 step1_simple.py --profile test --model gpt-4o-mini --api-key {api-key}
+```
+
+```bash
+# local llm (Ollama, OpenAI 호환 엔드포인트)
+#   준비: ollama serve / ollama pull qwen2.5
+python3 step1_simple.py --profile endpoint \
+    --base-url http://localhost:11434/v1 \
+    --api-key ollama \
+    --model qwen2.5
+```
+
+```bash
+# local llm (LM Studio)
+#   준비: LM Studio에서 모델 로드 후 Local Server 시작
+python3 step1_simple.py --profile endpoint \
+    --base-url http://localhost:1234/v1 \
+    --api-key lm-studio \
+    --model {로드한-모델명}
+```
+
+> 로컬 LLM은 OpenAI 호환 엔드포인트라 `endpoint` 프로파일을 쓴다(`--base-url` 지정 필요).
+> `--api-key`는 로컬 서버에선 보통 무시되지만 인자는 필요하므로 아무 값(`ollama` 등)이나 넣는다.
+
 ### 4. 기대 출력
 
 | 단계 | 기대 출력 |
