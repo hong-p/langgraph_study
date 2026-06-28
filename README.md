@@ -100,7 +100,7 @@ python3 step1_simple.py --profile endpoint \
 | step4 | 계산 질문 → `계산 결과: 144`, 일반 질문 → LLM 답변 |
 | step5 | calculator→write_note→read_note 자동 호출, `result.txt`(`21`) 읽어 답변, `(총 agent 호출 N회)` 출력 |
 
-> 모든 단계는 LLM 호출 전 보내는 프롬프트를 `===== [LLM 요청] =====` 형태로 로그에 출력한다(`log_messages`).
+> 모든 단계는 LLM 호출 전 보내는 메시지를 `===== [LLM 요청] LLM 호출 직전, 메시지 N개 =====` 형태로 로그에 출력한다(`log_messages`). 메시지 누적 개수와 AI의 도구 호출 요청(`🔧 도구 호출 요청 -> ...`)까지 보인다.
 > step5 실행 후 `notes/result.txt` 파일이 생성된다. 파일 도구는 `notes/` 폴더 안에서만 동작한다.
 > step5는 도구를 그만 부르면 종료하며, 무한루프 방지를 위해 최대 `MAX_STEPS`(기본 5)회까지만 순환한다.
 

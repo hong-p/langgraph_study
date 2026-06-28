@@ -82,12 +82,21 @@ def get_llm(
 
 
 def log_messages(messages, tag: str = "LLM 요청") -> None:
-    """LLM에 보내는 메시지(프롬프트)를 보기 좋게 로그로 출력한다."""
-    print(f"\n===== [{tag}] =====")
+    """LLM에 보내는 메시지(프롬프트)를 보기 좋게 로그로 출력한다.
+
+    메시지 개수를 함께 찍어 누적되는 모습을 보여주고,
+    AI의 도구 호출 요청(tool_calls)은 비어있지 않게 풀어서 출력한다.
+    """
+    print(f"\n===== [{tag}] LLM 호출 직전, 메시지 {len(messages)}개 =====")
     for m in messages:
         role = type(m).__name__.replace("Message", "") or "Msg"
-        print(f"[{role}] {getattr(m, 'content', '')}")
-    print("=" * 22)
+        tool_calls = getattr(m, "tool_calls", None)
+        if tool_calls:  # 도구 호출 요청 메시지 (content가 비어있음)
+            calls = ", ".join(f"{tc['name']}({tc['args']})" for tc in tool_calls)
+            print(f"[{role}] 🔧 도구 호출 요청 -> {calls}")
+        else:
+            print(f"[{role}] {getattr(m, 'content', '')}")
+    print("=" * 40)
 
 
 def add_llm_args(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:

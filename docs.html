@@ -117,7 +117,7 @@
   <li>LLM: <code>LLM_PROFILE</code>로 전환 — <code>test</code>(OpenAI gpt-4o-mini) / <code>endpoint</code>(회사 Qwen)</li>
   <li>모두 OpenAI 호환 <code>ChatOpenAI</code> 사용 → 코드 변경 없이 모델만 교체</li>
   <li>각 <code>stepN_*.py</code> 단독 실행 가능</li>
-  <li>모든 단계는 LLM 호출 전 <strong>보내는 프롬프트를 로그로 출력</strong>(<code>log_messages</code>) — 뭘 요청하는지 바로 확인 가능</li>
+  <li>모든 단계는 LLM 호출 전 <strong>보내는 메시지를 로그로 출력</strong>(<code>log_messages</code>) — 메시지 개수(누적), AI의 도구 호출 요청까지 보임</li>
 </ul>
 
 <div class="toc">
@@ -322,9 +322,15 @@ app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
 
 <p class="run">실행: <code>python step3_tool.py</code></p>
 <div class="expected"><div class="label">기대 출력</div>
-<pre>===== [LLM 요청] =====        ← 보내는 프롬프트가 로그로 찍힘
+<pre>===== [LLM 요청] LLM 호출 직전, 메시지 1개 =====
 [Human] 3이랑 2를 합쳐줘.
-======================
+========================================
+
+===== [LLM 요청] LLM 호출 직전, 메시지 3개 =====
+[Human] 3이랑 2를 합쳐줘.
+[AI] 🔧 도구 호출 요청 -> concat_numbers({'a': 3, 'b': 2})
+[Tool] 32
+========================================
 "3과 2를 합치면 32 입니다" 같은 답변 (5가 아님)</pre></div>
 
 <!-- ============ STEP 4 ============ -->
