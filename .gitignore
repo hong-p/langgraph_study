@@ -5,3 +5,5 @@ __pycache__/
 venv/
 notes/*
 !notes/.gitkeep
+.playwright-mcp/
+*.png
