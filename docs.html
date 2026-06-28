@@ -117,19 +117,13 @@
 <div class="container">
 
 <h1>LangGraph 5단계 학습 예제</h1>
-<p class="lead">LangGraph 핵심 개념을 단계별로 쌓아가며 익히는 예제. 단순 LLM 호출 → 진짜 에이전트까지.</p>
-<ul>
-  <li>LLM: <code>LLM_PROFILE</code>로 전환 — <code>test</code>(OpenAI gpt-4o-mini) / <code>endpoint</code>(회사 Qwen)</li>
-  <li>모두 OpenAI 호환 <code>ChatOpenAI</code> 사용 → 코드 변경 없이 모델만 교체</li>
-  <li>각 <code>stepN_*.py</code> 단독 실행 가능</li>
-  <li>모든 단계는 LLM 호출 전 <strong>보내는 메시지를 로그로 출력</strong>(<code>log_messages</code>) — 메시지 개수(누적), AI의 도구 호출 요청까지 보임</li>
-  <li>각 단계 주요 코드는 <strong>도구 / 그래프 / 프롬프트</strong>로 나눠 정리함</li>
-</ul>
+<p class="lead">LangChain · LangGraph가 뭔지 먼저 짚고, 5단계 예제로 단순 LLM 호출부터 진짜 에이전트까지 익힌다.</p>
 
 <div class="toc">
   <strong>목차</strong>
   <ol>
-    <li><a href="#prep">준비</a></li>
+    <li><a href="#langchain">LangChain이란?</a></li>
+    <li><a href="#langgraph">LangGraph란?</a></li>
     <li><a href="#step1">Step 1 — 단순 LLM 호출</a></li>
     <li><a href="#step2">Step 2 — 노드 간 State 전달</a></li>
     <li><a href="#step3">Step 3 — tool calling</a></li>
@@ -139,32 +133,27 @@
   </ol>
 </div>
 
-<!-- ============ 준비 ============ -->
-<h2 id="prep">준비</h2>
+<!-- ============ LangChain ============ -->
+<h2 id="langchain">LangChain이란?</h2>
 <ul>
-  <li>의존성 설치 + <code>.env</code> 생성 후 값 채우기</li>
-  <li>설정은 <strong>CLI 인자 우선, 없으면 .env</strong> 순으로 적용됨</li>
+  <li>LLM 기반 앱을 만들기 위한 <strong>프레임워크</strong></li>
+  <li>LLM · 프롬프트 · 도구(tool) · 메모리 등 구성요소를 <strong>표준 인터페이스</strong>로 제공</li>
+  <li>여러 LLM 제공자(OpenAI · Anthropic · 로컬 등)를 <strong>거의 같은 코드로 교체</strong> — 예: <code>ChatOpenAI</code>는 <code>base_url</code>만 바꾸면 OpenAI · 로컬 · 사내 Qwen 다 됨</li>
+  <li><strong>체인(Chain)</strong> = 여러 단계를 한 줄로 연결 (프롬프트 → LLM → 출력 파싱 ...)</li>
+  <li>한계: 체인은 기본적으로 <strong>한 방향 직선</strong> — 분기·반복(루프)을 표현하기 번거로움</li>
 </ul>
-<div class="code-wrap">
-  <button class="copy-btn">복사</button>
-<pre><code>pip install -r requirements.txt
-cp .env.example .env   # LLM_PROFILE, API 키 채우기</code></pre>
-</div>
 
-<div class="label">실행 시 파라미터로 직접 전달 (env 대신)</div>
-<div class="code-wrap">
-  <button class="copy-btn">복사</button>
-<pre><code># OpenAI gpt-4o-mini
-python step1_simple.py --profile test --model gpt-4o-mini --api-key sk-...
+<!-- ============ LangGraph ============ -->
+<h2 id="langgraph">LangGraph란?</h2>
+<ul>
+  <li>LangChain 위에서 동작하는, <strong>"상태(State)를 공유하는 그래프"</strong>로 LLM 워크플로를 만드는 라이브러리</li>
+  <li>3요소: <strong>State</strong>(노드들이 공유하는 데이터) · <strong>노드</strong>(작업 단위, 보통 함수) · <strong>엣지</strong>(노드 간 흐름)</li>
+  <li>체인과 달리 <strong>조건부 분기</strong>(conditional edges)와 <strong>반복(순환)</strong>을 자연스럽게 표현 → <strong>에이전트</strong>에 적합</li>
+  <li>핵심 요소: <code>StateGraph</code>, 노드/엣지, <code>add_conditional_edges</code>, 리듀서(<code>add_messages</code>), 순환 루프 + 종료 조건</li>
+  <li>왜 필요? 단순 질문은 LLM 한 번이면 되지만, <strong>도구를 여러 번 부르고 상황에 따라 흐름이 바뀌는</strong> 에이전트는 그래프 구조가 딱 맞음</li>
+</ul>
 
-# 로컬 LLM (Ollama, OpenAI 호환) — endpoint 프로파일 + base_url
-python step1_simple.py --profile endpoint --model qwen2.5 \
-    --api-key ollama --base-url http://localhost:11434/v1
-
-# 회사 Qwen
-python step5_agent.py --profile endpoint --model qwen2.5-32b-instruct \
-    --api-key KEY --base-url http://사내주소:포트/v1</code></pre>
-</div>
+<p class="lead" style="margin-top:1.6em">아래 5단계 예제로 이 개념들을 하나씩 쌓아본다. (설치 · 실행법은 <code>README.md</code> 참고)</p>
 
 <!-- ============ STEP 1 ============ -->
 <h2 id="step1">Step 1 — 단순 LLM 호출 <span class="tag">최소 그래프</span></h2>
