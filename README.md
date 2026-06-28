@@ -98,7 +98,7 @@ python3 step1_simple.py --profile endpoint \
 | step2 | `요약: ...` / `번역: ...` 두 줄 |
 | step3 | `3이랑 2를 합쳐줘` → 도구가 문자처럼 이어붙여 `32` (덧셈 5 아님) |
 | step4 | 계산 질문 → `계산 결과: 144`, 일반 질문 → LLM 답변 |
-| step5 | LLM이 LangGraph 출시일 판단 → `release.txt` 저장 → 읽어서 `days_since`로 경과일 계산 → 파일에 덧붙임, `(총 agent 호출 N회)` 출력 |
+| step5 | LLM이 LangGraph 출시일 판단 → `release.txt`에 `랭그래프 출시일: YYYY-MM-DD` 저장 → 읽어서 `days_since`로 경과일 계산 → 줄바꿔 `랭그래프가 출시된지 N일 지남` 덧붙임, `(총 agent 호출 N회)` 출력 |
 
 > 모든 단계는 LLM 호출 전 보내는 메시지를 `===== [LLM 요청] LLM 호출 직전, 메시지 N개 =====` 형태로 로그에 출력한다(`log_messages`). 메시지 누적 개수와 AI의 도구 호출 요청(`🔧 도구 호출 요청 -> ...`)까지 보인다.
 > step5 실행 후 `notes/release.txt` 파일이 생성된다. 파일 도구는 `notes/` 폴더 안에서만 동작한다.

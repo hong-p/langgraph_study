@@ -124,9 +124,9 @@ if __name__ == "__main__":
     app = build_graph()
     question = (
         "LangGraph가 언제 출시됐는지 알려줘. "
-        "그 출시일을 'YYYY-MM-DD' 형식으로 release.txt 에 저장하고, "
-        "파일을 다시 읽어서 오늘까지 며칠 지났는지 계산한 뒤, "
-        "그 결과를 release.txt 에 덧붙여줘."
+        "release.txt 에 첫 줄로 '랭그래프 출시일: YYYY-MM-DD' 형식으로 저장해줘. "
+        "그 다음 파일을 다시 읽어서 오늘까지 며칠 지났는지 계산하고, "
+        "줄을 바꿔서 '랭그래프가 출시된지 N일 지남' 형식으로 release.txt 에 덧붙여줘."
     )
     result = app.invoke({"messages": [HumanMessage(content=question)], "steps": 0})
     # 전체 메시지 흐름 출력 (도구 호출 과정 시연용)

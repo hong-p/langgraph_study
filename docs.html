@@ -443,21 +443,23 @@ graph.add_edge("tools", "agent")               # 순환 루프
 
 # 실행: LLM 지식(출시일) + 도구(날짜계산) + 파일을 조합한 멀티스텝 요청
 app.invoke({"messages": [HumanMessage(
-    "LangGraph가 언제 출시됐는지 알려주고, 그 출시일을 release.txt에 저장한 뒤, "
-    "다시 읽어서 오늘까지 며칠 지났는지 계산해 파일에 덧붙여줘.")],
+    "LangGraph 출시일을 release.txt에 '랭그래프 출시일: YYYY-MM-DD'로 저장하고, "
+    "다시 읽어 오늘까지 며칠 지났는지 계산해 줄바꿔 "
+    "'랭그래프가 출시된지 N일 지남'으로 덧붙여줘.")],
     "steps": 0})</code></pre>
 </div>
 
 <p class="run">실행: <code>python step5_agent.py</code></p>
 <div class="expected"><div class="label">기대 출력</div>
-<pre>질문: "LangGraph 출시일 알려주고, release.txt에 저장 →
-       다시 읽어서 오늘까지 며칠 지났는지 계산 → 파일에 덧붙여줘"
- → LLM이 출시일 판단(예: 2024-01-17)
- → write_note(release.txt, "2024-01-17")
+<pre>→ LLM이 출시일 판단(예: 2024-01-17)
+ → write_note(release.txt, "랭그래프 출시일: 2024-01-17")
  → read_note → days_since("2024-01-17") = 893 (오늘 기준)
- → append_note(release.txt, " / 893일 지남")
- → 도구 그만 부르면 종료 (최대 MAX_STEPS회까지만 순환)
- → 최종 자연어 답변 + "(총 agent 호출 N회)" 출력</pre></div>
+ → append_note(release.txt, "\n랭그래프가 출시된지 893일 지남")
+ → 최종 자연어 답변 + "(총 agent 호출 N회)" 출력
+
+notes/release.txt 최종 내용:
+  랭그래프 출시일: 2024-01-17
+  랭그래프가 출시된지 893일 지남</pre></div>
 
 </div>
 
