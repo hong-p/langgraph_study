@@ -21,11 +21,12 @@ def test_write_then_read_note(tmp_path, monkeypatch):
     assert s5.read_note.invoke({"filename": "memo.txt"}) == "hello"
 
 
-def test_append_note_adds_to_file(tmp_path, monkeypatch):
+def test_append_note_adds_on_new_line(tmp_path, monkeypatch):
+    # LLM이 \n을 안 붙여도 도구가 새 줄로 덧붙여야 한다
     monkeypatch.setattr(s5, "NOTES_DIR", tmp_path)
     s5.write_note.invoke({"filename": "a.txt", "content": "x"})
     s5.append_note.invoke({"filename": "a.txt", "content": "y"})
-    assert s5.read_note.invoke({"filename": "a.txt"}) == "xy"
+    assert s5.read_note.invoke({"filename": "a.txt"}) == "x\ny"
 
 
 def test_read_missing_note_is_friendly(tmp_path, monkeypatch):

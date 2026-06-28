@@ -454,7 +454,7 @@ app.invoke({"messages": [HumanMessage(
 <pre>→ LLM이 출시일 판단(예: 2024-01-17)
  → write_note(release.txt, "랭그래프 출시일: 2024-01-17")
  → read_note → days_since("2024-01-17") = 893 (오늘 기준)
- → append_note(release.txt, "\n랭그래프가 출시된지 893일 지남")
+ → append_note(release.txt, "랭그래프가 출시된지 893일 지남")  # 도구가 새 줄로 붙임
  → 최종 자연어 답변 + "(총 agent 호출 N회)" 출력
 
 notes/release.txt 최종 내용:

@@ -70,12 +70,18 @@ def read_note(filename: str) -> str:
 
 @tool
 def append_note(filename: str, content: str) -> str:
-    """notes/ 폴더의 파일에 내용을 덧붙인다(없으면 새로 만든다)."""
+    """notes/ 폴더의 파일에 내용을 '새 줄'로 덧붙인다(없으면 새로 만든다)."""
     target = _safe_path(filename)
     if target is None:
         return "오류: notes/ 폴더 밖 경로는 허용되지 않습니다."
+    # 기존 내용이 줄바꿈으로 끝나지 않으면 줄바꿈을 먼저 넣어 항상 새 줄에 붙인다
+    prefix = ""
+    if target.exists():
+        existing = target.read_text(encoding="utf-8")
+        if existing and not existing.endswith("\n"):
+            prefix = "\n"
     with target.open("a", encoding="utf-8") as f:
-        f.write(content)
+        f.write(prefix + content)
     return f"{filename} 에 추가 완료"
 
 
