@@ -1,15 +1,19 @@
-"""Step 5: ReAct 에이전트 루프 — 도구를 끝날 때까지 반복 호출하다 종료한다.
+"""Step 5: ReAct 에이전트 루프 — LLM 판단 + 도구 + 파일을 섞은 진짜 에이전트.
 
-핵심: agent <-> tools 순환(cyclic graph) + 직접 만든 종료 조건(should_continue).
+시나리오:
+1. LLM이 "LangGraph가 언제 출시됐는지"를 자기 지식으로 답함 (판단)
+2. 출시일을 release.txt 에 저장 (write_note)
+3. 파일을 다시 읽어(read_note) 오늘까지 며칠 지났는지 계산 (days_since)
+4. 그 결과를 파일에 덧붙임 (append_note)
+
+핵심: agent <-> tools 순환(cyclic graph) + 종료 조건(should_continue).
 - LLM이 더 이상 도구를 안 부르면 종료
 - 또는 반복 한도(MAX_STEPS)에 도달하면 강제 종료 (무한루프 방지)
-이것이 LangGraph로 만드는 '진짜 에이전트'.
 
-도구(calculator, write_note, read_note)는 이 단계에서 직접 들고 있는다.
+도구(days_since, write_note, read_note, append_note)는 이 단계에서 직접 들고 있는다.
 """
 
-import ast
-import operator
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, TypedDict
 
@@ -23,39 +27,15 @@ from llm import get_llm, configure_from_cli, log_messages
 
 NOTES_DIR = Path(__file__).parent / "notes"
 
-# 허용 연산자만 매핑 (안전한 계산기)
-_OPS = {
-    ast.Add: operator.add,
-    ast.Sub: operator.sub,
-    ast.Mult: operator.mul,
-    ast.Div: operator.truediv,
-    ast.Pow: operator.pow,
-    ast.Mod: operator.mod,
-    ast.USub: operator.neg,
-    ast.UAdd: operator.pos,
-}
-
-
-def _eval(node: ast.AST) -> float:
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
-        return node.value
-    if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
-        return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
-    if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
-        return _OPS[type(node.op)](_eval(node.operand))
-    raise ValueError("허용되지 않은 식")
-
 
 @tool
-def calculator(expression: str) -> str:
-    """산술식을 계산한다. 예: '3 * 7'. + - * / ** % 만 지원."""
+def days_since(date_str: str) -> str:
+    """주어진 날짜부터 오늘까지 며칠 지났는지 계산한다. 날짜는 'YYYY-MM-DD' 형식."""
     try:
-        result = _eval(ast.parse(expression, mode="eval").body)
-        if isinstance(result, float) and result.is_integer():
-            result = int(result)
-        return str(result)
-    except Exception:
-        return f"오류: '{expression}' 는 계산할 수 없습니다."
+        d = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        return "오류: 날짜는 'YYYY-MM-DD' 형식이어야 합니다."
+    return str((date.today() - d).days)
 
 
 def _safe_path(filename: str) -> Path | None:
@@ -69,7 +49,7 @@ def _safe_path(filename: str) -> Path | None:
 
 @tool
 def write_note(filename: str, content: str) -> str:
-    """메모를 notes/ 폴더의 파일에 저장한다."""
+    """메모를 notes/ 폴더의 파일에 저장한다(기존 내용 덮어씀)."""
     target = _safe_path(filename)
     if target is None:
         return "오류: notes/ 폴더 밖 경로는 허용되지 않습니다."
@@ -88,8 +68,19 @@ def read_note(filename: str) -> str:
     return target.read_text(encoding="utf-8")
 
 
-TOOLS = [calculator, write_note, read_note]
-MAX_STEPS = 5  # agent 호출 최대 횟수 (안전 가드)
+@tool
+def append_note(filename: str, content: str) -> str:
+    """notes/ 폴더의 파일에 내용을 덧붙인다(없으면 새로 만든다)."""
+    target = _safe_path(filename)
+    if target is None:
+        return "오류: notes/ 폴더 밖 경로는 허용되지 않습니다."
+    with target.open("a", encoding="utf-8") as f:
+        f.write(content)
+    return f"{filename} 에 추가 완료"
+
+
+TOOLS = [days_since, write_note, read_note, append_note]
+MAX_STEPS = 8  # agent 호출 최대 횟수 (안전 가드)
 
 
 class State(TypedDict):
@@ -132,8 +123,10 @@ if __name__ == "__main__":
     configure_from_cli()  # --profile/--model/--api-key/--base-url (없으면 .env)
     app = build_graph()
     question = (
-        "3 곱하기 7을 계산해서 result.txt 파일에 저장하고, "
-        "그 파일을 다시 읽어서 내용을 알려줘."
+        "LangGraph가 언제 출시됐는지 알려줘. "
+        "그 출시일을 'YYYY-MM-DD' 형식으로 release.txt 에 저장하고, "
+        "파일을 다시 읽어서 오늘까지 며칠 지났는지 계산한 뒤, "
+        "그 결과를 release.txt 에 덧붙여줘."
     )
     result = app.invoke({"messages": [HumanMessage(content=question)], "steps": 0})
     # 전체 메시지 흐름 출력 (도구 호출 과정 시연용)
