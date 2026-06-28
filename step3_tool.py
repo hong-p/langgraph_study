@@ -10,7 +10,7 @@ from langgraph.graph import START, END, StateGraph
 from langgraph.graph.message import add_messages
 from langchain_core.messages import HumanMessage, ToolMessage
 
-from llm import get_llm
+from llm import get_llm, configure_from_cli
 from tools import calculator
 
 TOOLS = {"calculator": calculator}
@@ -55,6 +55,7 @@ def build_graph():
 
 
 if __name__ == "__main__":
+    configure_from_cli()  # --profile/--model/--api-key/--base-url (없으면 .env)
     app = build_graph()
     result = app.invoke(
         {"messages": [HumanMessage(content="123 곱하기 7은 얼마야?")]}

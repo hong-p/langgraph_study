@@ -37,6 +37,21 @@ ENDPOINT_MODEL=qwen2.5-32b-instruct
 
 > 코드는 그대로 두고 `.env`의 `LLM_PROFILE`만 바꾸면 test ↔ 회사 환경이 전환된다.
 
+#### .env 대신 CLI 인자로 전달 (선택)
+
+`.env`를 안 쓰고 실행할 때 파라미터로 바로 넘길 수 있다. **CLI 인자 우선, 없으면 .env**로 적용된다.
+
+```bash
+# test (OpenAI)
+python step1_simple.py --profile test --model gpt-4o-mini --api-key sk-...
+
+# 회사 Qwen
+python step5_agent.py --profile endpoint --model qwen2.5-32b-instruct \
+    --api-key KEY --base-url http://사내주소:포트/v1
+```
+
+사용 가능한 인자: `--profile {test,endpoint}`, `--model`, `--api-key`, `--base-url` (각 step에서 `-h`로 확인).
+
 ### 3. 단계별 실행
 
 순서대로 하나씩 실행하며 개념을 쌓는다.
@@ -57,9 +72,10 @@ python step5_agent.py     # ReAct 에이전트 루프 (도구 3개)
 | step2 | `요약: ...` / `번역: ...` 두 줄 |
 | step3 | `123 곱하기 7` → `861` 포함 답변 |
 | step4 | 계산 질문 → `계산 결과: 144`, 일반 질문 → LLM 답변 |
-| step5 | calculator→write_note→read_note 자동 호출, `result.txt`(`21`) 읽어 답변 |
+| step5 | calculator→write_note→read_note 자동 호출, `result.txt`(`21`) 읽어 답변, `(총 agent 호출 N회)` 출력 |
 
 > step5 실행 후 `notes/result.txt` 파일이 생성된다. 파일 도구는 `notes/` 폴더 안에서만 동작한다.
+> step5는 도구를 그만 부르면 종료하며, 무한루프 방지를 위해 최대 `MAX_STEPS`(기본 5)회까지만 순환한다.
 
 ### 5. 테스트
 

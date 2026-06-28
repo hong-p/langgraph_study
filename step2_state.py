@@ -8,7 +8,7 @@ from typing import TypedDict
 from langgraph.graph import START, END, StateGraph
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm
+from llm import get_llm, configure_from_cli
 
 
 class State(TypedDict):
@@ -44,6 +44,7 @@ def build_graph():
 
 
 if __name__ == "__main__":
+    configure_from_cli()  # --profile/--model/--api-key/--base-url (없으면 .env)
     app = build_graph()
     sample = (
         "LangGraph는 상태(State)를 공유하는 노드들의 그래프로 LLM 워크플로를 "

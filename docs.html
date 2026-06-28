@@ -136,11 +136,23 @@
 <ul>
   <li>의존성 설치 + <code>.env</code> 생성 후 값 채우기</li>
   <li><code>test</code> = 지금 바로 테스트(OpenAI), <code>endpoint</code> = 회사 Qwen</li>
+  <li>설정은 <strong>CLI 인자 우선, 없으면 .env</strong> 순으로 적용됨</li>
 </ul>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
 <pre><code>pip install -r requirements.txt
 cp .env.example .env   # LLM_PROFILE, API 키 채우기</code></pre>
+</div>
+
+<div class="label">실행 시 파라미터로 직접 전달 (env 대신)</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code># .env 없이 CLI 인자로 바로 실행
+python step1_simple.py --profile test --model gpt-4o-mini --api-key sk-...
+
+# 회사 Qwen
+python step5_agent.py --profile endpoint --model qwen2.5-32b-instruct \
+    --api-key KEY --base-url http://사내주소:포트/v1</code></pre>
 </div>
 
 <!-- ============ STEP 1 ============ -->
@@ -338,8 +350,8 @@ graph.add_conditional_edges(START, route,
 <ul>
   <li>진짜 제대로 된 에이전트</li>
   <li>도구 3개(<code>calculator</code>, <code>write_note</code>, <code>read_note</code>) 활용</li>
-  <li>agent ⇄ tool 간 순환 그래프 — 끝날 때까지 도구 반복 호출</li>
-  <li>prebuilt <code>ToolNode</code> + <code>tools_condition</code>로 간결하게</li>
+  <li>agent ⇄ tool 간 순환 그래프 + 컨디셔널 조합</li>
+  <li>순환 돌다가 <strong>도구 그만 부르면</strong> 또는 <strong>반복 한도(<code>MAX_STEPS</code>) 도달</strong>이면 종료 (무한루프 방지)</li>
 </ul>
 
 <div class="diagram">
@@ -361,7 +373,7 @@ graph.add_conditional_edges(START, route,
   <path class="edge" d="M398,80 C365,95 350,95 314,78" marker-end="url(#ar5)"/>
   <text class="edge-text" x="356" y="110">결과 반환 (반복)</text>
   <path class="edge" d="M250,88 L250,151" marker-end="url(#ar5)"/>
-  <text class="edge-text" x="298" y="124">완료</text>
+  <text class="edge-text" x="332" y="124">없음 / 한도</text>
 </svg>
 </div>
 
@@ -369,21 +381,26 @@ graph.add_conditional_edges(START, route,
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
 <pre><code>TOOLS = [calculator, write_note, read_note]   # 도구 3개
+MAX_STEPS = 5                                  # 반복 한도 (안전 가드)
 
-def agent(state):
-    llm = get_llm().bind_tools(TOOLS)
-    return {"messages": [llm.invoke(state["messages"])]}
+def should_continue(state):                    # 순환 vs 종료 판단
+    last = state["messages"][-1]
+    if not last.tool_calls:   return END       # 도구 그만 부름 -> 종료
+    if state["steps"] >= MAX_STEPS: return END # 한도 도달 -> 강제 종료
+    return "tools"                             # 계속 순환
 
-graph.add_node("tools", ToolNode(TOOLS))            # prebuilt 도구 노드
-graph.add_conditional_edges("agent", tools_condition)  # 자동 분기
-graph.add_edge("tools", "agent")                    # 순환 루프</code></pre>
+graph.add_node("tools", ToolNode(TOOLS))
+graph.add_conditional_edges("agent", should_continue, {"tools": "tools", END: END})
+graph.add_edge("tools", "agent")               # 순환 루프</code></pre>
 </div>
 
 <p class="run">실행: <code>python step5_agent.py</code></p>
 <div class="expected"><div class="label">기대 출력</div>
 <pre>질문: "3 x 7 계산해서 result.txt에 저장하고 다시 읽어줘"
  → calculator(21) → write_note → read_note 순서로 자동 호출
- → 최종: result.txt 내용 21 을 읽어 답변</pre></div>
+ → 도구 그만 부르면 종료 (최대 MAX_STEPS회까지만 순환)
+ → 최종: result.txt 내용 21 을 읽어 답변
+ → "(총 agent 호출 N회)" 출력</pre></div>
 
 </div>
 

@@ -9,7 +9,7 @@ from langgraph.graph import START, END, StateGraph
 from langgraph.graph.message import add_messages
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm
+from llm import get_llm, configure_from_cli
 
 
 class State(TypedDict):
@@ -33,6 +33,7 @@ def build_graph():
 
 
 if __name__ == "__main__":
+    configure_from_cli()  # --profile/--model/--api-key/--base-url (없으면 .env)
     app = build_graph()
     result = app.invoke(
         {"messages": [HumanMessage(content="LangGraph가 뭔지 한 문장으로 설명해줘.")]}

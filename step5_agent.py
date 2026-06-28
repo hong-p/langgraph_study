@@ -13,7 +13,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm
+from llm import get_llm, configure_from_cli
 from tools import calculator, write_note, read_note
 
 TOOLS = [calculator, write_note, read_note]
@@ -56,6 +56,7 @@ def build_graph():
 
 
 if __name__ == "__main__":
+    configure_from_cli()  # --profile/--model/--api-key/--base-url (없으면 .env)
     app = build_graph()
     question = (
         "3 곱하기 7을 계산해서 result.txt 파일에 저장하고, "

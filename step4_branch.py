@@ -10,7 +10,7 @@ from typing import TypedDict
 from langgraph.graph import START, END, StateGraph
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm
+from llm import get_llm, configure_from_cli
 from tools import calculator
 
 
@@ -55,6 +55,7 @@ def build_graph():
 
 
 if __name__ == "__main__":
+    configure_from_cli()  # --profile/--model/--api-key/--base-url (없으면 .env)
     app = build_graph()
     for q in ["12 * 12 알려줘", "랭그래프 장점 한 가지만 말해줘"]:
         out = app.invoke({"question": q, "answer": ""})
