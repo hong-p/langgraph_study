@@ -135,7 +135,5 @@ if __name__ == "__main__":
         "줄을 바꿔서 '랭그래프가 출시된지 N일 지남' 형식으로 release.txt 에 덧붙여줘."
     )
     result = app.invoke({"messages": [HumanMessage(content=question)], "steps": 0})
-    # 전체 메시지 흐름 출력 (도구 호출 과정 시연용)
-    for m in result["messages"]:
-        m.pretty_print()
+    print(result["messages"][-1].content)  # 최종 답변
     print(f"\n(총 agent 호출 {result['steps']}회)")
