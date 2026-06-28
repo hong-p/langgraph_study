@@ -6,18 +6,19 @@
 <title>LangGraph 5단계 학습 예제</title>
 <style>
   :root {
-    --bg: #ffffff;
-    --fg: #1f2328;
-    --muted: #57606a;
-    --accent: #0969da;
-    --border: #d0d7de;
-    --code-bg: #f6f8fa;
-    --expected-bg: #eef6ec;
-    --expected-border: #b7d8b0;
-    --node: #eef3fb;
-    --node-border: #0969da;
-    --pill: #eaedf0;
-    --pill-border: #afb8c1;
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --border: #30363d;
+    --code-bg: #161b22;
+    --node: #15233a;
+    --node-border: #2f81f7;
+    --pill: #21262d;
+    --pill-border: #484f58;
+    --expected-bg: #0f2316;
+    --expected-border: #2ea043;
+    --sub: #1c2333;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -30,16 +31,15 @@
     line-height: 1.65;
     font-size: 16px;
   }
-  .container { max-width: 860px; margin: 0 auto; padding: 32px 20px 96px; }
+  .container { max-width: 880px; margin: 0 auto; padding: 32px 20px 96px; }
   h1 { font-size: 1.9em; margin: 0 0 0.2em; line-height: 1.25; }
   h2 {
     font-size: 1.4em;
-    margin: 2.4em 0 0.5em;
+    margin: 2.6em 0 0.5em;
     padding-bottom: 0.3em;
     border-bottom: 2px solid var(--border);
     scroll-margin-top: 16px;
   }
-  h3 { font-size: 1.05em; margin: 1.3em 0 0.4em; color: var(--muted); }
   p { margin: 0.6em 0; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
@@ -52,16 +52,16 @@
   }
   ul { margin: 0.4em 0; padding-left: 1.3em; }
   li { margin: 0.2em 0; }
+  strong { color: #f0f6fc; }
   code {
     font-family: "SFMono-Regular", "JetBrains Mono", Consolas, Menlo, monospace;
     font-size: 0.9em;
   }
   p code, li code {
     background: var(--code-bg); border: 1px solid var(--border);
-    border-radius: 5px; padding: 0.1em 0.4em;
+    border-radius: 5px; padding: 0.1em 0.4em; color: #a5d6ff;
   }
 
-  /* 목차 */
   .toc {
     background: var(--code-bg); border: 1px solid var(--border);
     border-radius: 10px; padding: 14px 18px; margin: 1.2em 0;
@@ -69,26 +69,32 @@
   .toc strong { display: block; margin-bottom: 0.3em; }
   .toc ol { margin: 0.2em 0; padding-left: 1.4em; }
 
-  /* 코드 블록 */
-  .code-wrap { position: relative; margin: 0.8em 0; }
+  /* 코드 서브 섹션 라벨 (도구/그래프/프롬프트) */
+  .sublabel {
+    display: inline-block; margin: 1.1em 0 0.2em;
+    font-size: 0.86em; font-weight: 700; color: var(--accent);
+    background: var(--sub); border: 1px solid var(--node-border);
+    border-radius: 6px; padding: 0.15em 0.7em;
+  }
+
+  .code-wrap { position: relative; margin: 0.4em 0 0.8em; }
   .code-wrap pre {
     background: var(--code-bg); border: 1px solid var(--border);
     border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 0;
   }
-  .code-wrap pre code { font-size: 0.88em; line-height: 1.55; }
+  .code-wrap pre code { font-size: 0.86em; line-height: 1.55; color: #e6edf3; }
   .copy-btn {
     position: absolute; top: 8px; right: 8px;
     font-size: 0.75em; padding: 3px 10px; cursor: pointer;
-    background: #fff; color: var(--muted);
+    background: var(--pill); color: var(--muted);
     border: 1px solid var(--border); border-radius: 6px;
   }
   .copy-btn:hover { background: var(--node); color: var(--accent); border-color: var(--node-border); }
   .label { font-size: 0.82em; color: var(--muted); margin: 0.6em 0 0.1em; font-weight: 600; }
 
-  /* 다이어그램 */
   .diagram {
     border: 1px solid var(--border); border-radius: 10px;
-    background: #fcfdff; padding: 10px; margin: 0.8em 0;
+    background: #0b1220; padding: 10px; margin: 0.8em 0;
   }
   .diagram svg { display: block; width: 100%; height: auto; }
   .node-box { fill: var(--node); stroke: var(--node-border); stroke-width: 1.5; }
@@ -97,13 +103,12 @@
   .edge { stroke: var(--muted); stroke-width: 1.8; fill: none; }
   .edge-text { fill: var(--muted); font: 12px sans-serif; text-anchor: middle; }
 
-  /* 기대 출력 */
   .expected {
     background: var(--expected-bg); border: 1px solid var(--expected-border);
     border-radius: 10px; padding: 10px 16px; margin: 0.6em 0;
   }
-  .expected .label { color: #2c6e2c; }
-  .expected pre { margin: 0.2em 0 0; white-space: pre-wrap; font-size: 0.88em; }
+  .expected .label { color: #56d364; }
+  .expected pre { margin: 0.2em 0 0; white-space: pre-wrap; font-size: 0.86em; color: #c9d1d9; }
 
   .run { font-family: monospace; font-size: 0.9em; }
 </style>
@@ -118,6 +123,7 @@
   <li>모두 OpenAI 호환 <code>ChatOpenAI</code> 사용 → 코드 변경 없이 모델만 교체</li>
   <li>각 <code>stepN_*.py</code> 단독 실행 가능</li>
   <li>모든 단계는 LLM 호출 전 <strong>보내는 메시지를 로그로 출력</strong>(<code>log_messages</code>) — 메시지 개수(누적), AI의 도구 호출 요청까지 보임</li>
+  <li>각 단계 주요 코드는 <strong>도구 / 그래프 / 프롬프트</strong>로 나눠 정리함</li>
 </ul>
 
 <div class="toc">
@@ -136,7 +142,6 @@
 <h2 id="prep">준비</h2>
 <ul>
   <li>의존성 설치 + <code>.env</code> 생성 후 값 채우기</li>
-  <li><code>test</code> = 지금 바로 테스트(OpenAI), <code>endpoint</code> = 회사 Qwen</li>
   <li>설정은 <strong>CLI 인자 우선, 없으면 .env</strong> 순으로 적용됨</li>
 </ul>
 <div class="code-wrap">
@@ -148,9 +153,7 @@ cp .env.example .env   # LLM_PROFILE, API 키 채우기</code></pre>
 <div class="label">실행 시 파라미터로 직접 전달 (env 대신)</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
-<pre><code># .env 없이 CLI 인자로 바로 실행
-
-# OpenAI gpt-4o-mini
+<pre><code># OpenAI gpt-4o-mini
 python step1_simple.py --profile test --model gpt-4o-mini --api-key sk-...
 
 # 로컬 LLM (Ollama, OpenAI 호환) — endpoint 프로파일 + base_url
@@ -173,7 +176,7 @@ python step5_agent.py --profile endpoint --model qwen2.5-32b-instruct \
 <div class="diagram">
 <svg viewBox="0 0 560 90" role="img" aria-label="START에서 call_llm 거쳐 END로 가는 직선 흐름">
   <defs><marker id="ar1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-    <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/></marker></defs>
+    <path d="M0,0 L8,3 L0,6 Z" fill="#8b949e"/></marker></defs>
   <rect class="pill-box" x="20"  y="28" width="90"  height="34" rx="17"/>
   <text class="node-text" x="65"  y="50">START</text>
   <rect class="node-box" x="210" y="24" width="140" height="42" rx="9"/>
@@ -185,23 +188,27 @@ python step5_agent.py --profile endpoint --model qwen2.5-32b-instruct \
 </svg>
 </div>
 
-<div class="label">주요 코드</div>
+<div class="sublabel">🔀 그래프</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
 <pre><code>class State(TypedDict):
     messages: Annotated[list, add_messages]   # 메시지 누적
 
 def call_llm(state):
+    log_messages(state["messages"])           # 보내는 프롬프트 로그
     return {"messages": [get_llm().invoke(state["messages"])]}
 
 graph = StateGraph(State)
 graph.add_node("call_llm", call_llm)
 graph.add_edge(START, "call_llm")
 graph.add_edge("call_llm", END)
-app = graph.compile()
+app = graph.compile()</code></pre>
+</div>
 
-# 실행: 사용자 질문(프롬프트)을 메시지로 전달
-app.invoke({"messages": [
+<div class="sublabel">💬 프롬프트</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code>app.invoke({"messages": [
     HumanMessage("LangGraph가 뭔지 한 문장으로 설명해줘.")
 ]})</code></pre>
 </div>
@@ -221,7 +228,7 @@ app.invoke({"messages": [
 <div class="diagram">
 <svg viewBox="0 0 700 90" role="img" aria-label="START summarize translate END 순차 흐름">
   <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-    <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/></marker></defs>
+    <path d="M0,0 L8,3 L0,6 Z" fill="#8b949e"/></marker></defs>
   <rect class="pill-box" x="10"  y="28" width="80"  height="34" rx="17"/>
   <text class="node-text" x="50"  y="50">START</text>
   <rect class="node-box" x="150" y="24" width="140" height="42" rx="9"/>
@@ -237,7 +244,7 @@ app.invoke({"messages": [
 </svg>
 </div>
 
-<div class="label">주요 코드</div>
+<div class="sublabel">🔀 그래프</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
 <pre><code>class State(TypedDict):
@@ -253,7 +260,16 @@ def translate(state):              # summary 읽고 -> translated 씀
     prompt = f"다음 한국어 문장을 영어로 번역해줘:\n\n{state['summary']}"
     return {"translated": get_llm().invoke([HumanMessage(prompt)]).content}
 
-graph.add_edge("summarize", "translate")   # State 자동 전달</code></pre>
+graph.add_edge(START, "summarize")
+graph.add_edge("summarize", "translate")   # State 자동 전달
+graph.add_edge("translate", END)</code></pre>
+</div>
+
+<div class="sublabel">💬 프롬프트</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code># summarize 노드: "다음 글을 한국어 한 문장으로 요약해줘: {원문}"
+# translate 노드: "다음 한국어 문장을 영어로 번역해줘: {요약문}"</code></pre>
 </div>
 
 <p class="run">실행: <code>python step2_state.py</code></p>
@@ -267,14 +283,13 @@ graph.add_edge("summarize", "translate")   # State 자동 전달</code></pre>
   <li>LLM이 도구(<code>concat_numbers</code>)를 호출하고 결과를 이어받음</li>
   <li>도구는 일부러 단순하게 — 두 숫자를 <strong>더하지 않고 문자처럼 이어 붙임</strong> (3, 2 → "32")</li>
   <li>LLM이 스스로 계산하면 "5"라고 답하지만 도구를 쓰면 "32" → <strong>도구를 반드시 거쳐야</strong> 함</li>
-  <li>흐름: <code>bind_tools</code> → <code>tool_calls</code> 생성 → 도구 실행 → <code>ToolMessage</code> → 최종 답변</li>
-  <li>수동 2노드(agent / tools)로 흐름을 드러냄</li>
+  <li>흐름: <code>bind_tools</code> → <code>tool_calls</code> → 도구 실행 → <code>ToolMessage</code> → 최종 답변</li>
 </ul>
 
 <div class="diagram">
 <svg viewBox="0 0 560 200" role="img" aria-label="agent와 tools가 순환하고 agent에서 END로 빠지는 흐름">
   <defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-    <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/></marker></defs>
+    <path d="M0,0 L8,3 L0,6 Z" fill="#8b949e"/></marker></defs>
   <rect class="pill-box" x="20"  y="48" width="80"  height="34" rx="17"/>
   <text class="node-text" x="60"  y="70">START</text>
   <rect class="node-box" x="190" y="44" width="120" height="42" rx="9"/>
@@ -284,44 +299,55 @@ graph.add_edge("summarize", "translate")   # State 자동 전달</code></pre>
   <rect class="pill-box" x="200" y="150" width="100" height="34" rx="17"/>
   <text class="node-text" x="250" y="172">END</text>
   <path class="edge" d="M102,65 L186,65" marker-end="url(#ar3)"/>
-  <!-- agent -> tools (위) -->
   <path class="edge" d="M312,57 C350,42 372,42 408,57" marker-end="url(#ar3)"/>
   <text class="edge-text" x="360" y="34">tool_calls 있음</text>
-  <!-- tools -> agent (아래) -->
   <path class="edge" d="M408,75 C372,90 350,90 314,75" marker-end="url(#ar3)"/>
   <text class="edge-text" x="360" y="104">결과 반환</text>
-  <!-- agent -> END -->
   <path class="edge" d="M250,88 L250,146" marker-end="url(#ar3)"/>
   <text class="edge-text" x="294" y="120">없음</text>
 </svg>
 </div>
 
-<div class="label">주요 코드</div>
+<div class="sublabel">🔧 도구</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
 <pre><code>@tool
 def concat_numbers(a: int, b: int) -> str:
     """두 숫자를 더하지 않고 문자처럼 이어 붙인다. 예: 3, 2 -> "32"."""
-    return str(a) + str(b)
+    return str(a) + str(b)</code></pre>
+</div>
 
-def agent(state):
-    log_messages(state["messages"])               # 보내는 프롬프트 로그
-    llm = get_llm().bind_tools([concat_numbers])  # 도구 바인딩
+<div class="sublabel">🔀 그래프</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code>def agent(state):
+    log_messages(state["messages"])
+    llm = get_llm().bind_tools([concat_numbers])   # 도구 바인딩
     return {"messages": [llm.invoke(state["messages"])]}
 
-def route(state):                                  # 분기 판단
+def run_tools(state):                  # tool_calls 실행 -> ToolMessage
     last = state["messages"][-1]
-    return "tools" if last.tool_calls else END
+    out = []
+    for call in last.tool_calls:
+        result = concat_numbers.invoke(call["args"])
+        out.append(ToolMessage(str(result), tool_call_id=call["id"]))
+    return {"messages": out}
+
+def route(state):                      # 분기 판단
+    return "tools" if state["messages"][-1].tool_calls else END
 
 graph.add_conditional_edges("agent", route, {"tools": "tools", END: END})
-graph.add_edge("tools", "agent")                   # 결과를 다시 LLM에게
+graph.add_edge("tools", "agent")       # 결과를 다시 LLM에게</code></pre>
+</div>
 
-# 실행: "합쳐줘" -> LLM이 concat_numbers(3, 2) 호출
-app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
+<div class="sublabel">💬 프롬프트</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code>app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
 </div>
 
 <p class="run">실행: <code>python step3_tool.py</code></p>
-<div class="expected"><div class="label">기대 출력</div>
+<div class="expected"><div class="label">기대 출력 (로그 포함)</div>
 <pre>===== [LLM 요청] LLM 호출 직전, 메시지 1개 =====
 [Human] 3이랑 2를 합쳐줘.
 ========================================
@@ -345,7 +371,7 @@ app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
 <div class="diagram">
 <svg viewBox="0 0 560 200" role="img" aria-label="START에서 calc 또는 answer로 분기 후 END로 합류">
   <defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-    <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/></marker></defs>
+    <path d="M0,0 L8,3 L0,6 Z" fill="#8b949e"/></marker></defs>
   <rect class="pill-box" x="20"  y="83" width="80"  height="34" rx="17"/>
   <text class="node-text" x="60"  y="105">START</text>
   <rect class="node-box" x="230" y="28" width="120" height="42" rx="9"/>
@@ -363,22 +389,63 @@ app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
 </svg>
 </div>
 
-<div class="label">주요 코드</div>
+<div class="sublabel">🔧 도구</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
-<pre><code>def needs_calc(question):                  # 순수 함수 (LLM X)
-    has_digit = re.search(r"\d", question)
-    has_op    = re.search(r"[+\-*/]", question)
+<pre><code>import ast, operator
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+        ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod,
+        ast.USub: operator.neg, ast.UAdd: operator.pos}
+
+def _eval(node):                       # AST를 안전하게 평가 (eval 안 씀)
+    if isinstance(node, ast.Constant):  return node.value
+    if isinstance(node, ast.BinOp):     return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
+    if isinstance(node, ast.UnaryOp):   return _OPS[type(node.op)](_eval(node.operand))
+    raise ValueError("허용되지 않은 식")
+
+@tool
+def calculator(expression: str) -> str:
+    """산술식을 계산한다. 예: '3 * 7'. + - * / ** % 만 지원."""
+    try:
+        result = _eval(ast.parse(expression, mode="eval").body)
+        if isinstance(result, float) and result.is_integer():
+            result = int(result)
+        return str(result)
+    except Exception:
+        return f"오류: '{expression}' 는 계산할 수 없습니다."</code></pre>
+</div>
+
+<div class="sublabel">🔀 그래프</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code>def needs_calc(question):              # 순수 함수 (LLM X)
+    has_digit = bool(re.search(r"\d", question))
+    has_op    = bool(re.search(r"[+\-*/]", question))
     return "calc" if (has_digit and has_op) else "answer"
 
-def answer_node(state):                    # 일반 질문은 LLM이 답변
-    q = state["question"]                   # 질문 그대로 프롬프트로 전달
-    return {"answer": get_llm().invoke([HumanMessage(q)]).content}
+def route(state):
+    return needs_calc(state["question"])
 
-graph.add_conditional_edges(START, route,
-                            {"calc": "calc", "answer": "answer"})
+def calc_node(state):                  # 계산 경로 (도구)
+    expr = re.sub(r"[^0-9+\-*/.() ]", "", state["question"]).strip()
+    return {"answer": f"계산 결과: {calculator.invoke({'expression': expr})}"}
 
-# 실행 예: "12 * 12 알려줘"(계산 경로) / "랭그래프 장점 한 가지만"(LLM 경로)</code></pre>
+def answer_node(state):                # 일반 경로 (LLM)
+    msgs = [HumanMessage(state["question"])]
+    log_messages(msgs)
+    return {"answer": get_llm().invoke(msgs).content}
+
+graph.add_conditional_edges(START, route, {"calc": "calc", "answer": "answer"})
+graph.add_edge("calc", END)
+graph.add_edge("answer", END)</code></pre>
+</div>
+
+<div class="sublabel">💬 프롬프트</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code># 계산 경로 예: "12 * 12 알려줘"          -> 계산 결과: 144
+# 일반 경로 예: "랭그래프 장점 한 가지만"   -> LLM 답변</code></pre>
 </div>
 
 <p class="run">실행: <code>python step4_branch.py</code></p>
@@ -392,21 +459,20 @@ graph.add_conditional_edges(START, route,
   <li>진짜 제대로 된 에이전트 — <strong>LLM 판단 + 도구 + 파일</strong>을 섞음</li>
   <li>시나리오: LLM이 "LangGraph 출시일"을 <strong>자기 지식으로 답함</strong> → 파일 저장 → 다시 읽어 <strong>오늘까지 며칠 지났는지 도구로 계산</strong> → 파일에 덧붙임</li>
   <li>도구 4개(<code>days_since</code>, <code>write_note</code>, <code>read_note</code>, <code>append_note</code>) — 이 파일에 직접 정의</li>
-  <li>agent ⇄ tool 간 순환 그래프 + 컨디셔널 조합</li>
   <li>순환 돌다가 <strong>도구 그만 부르면</strong> 또는 <strong>반복 한도(<code>MAX_STEPS</code>) 도달</strong>이면 종료 (무한루프 방지)</li>
 </ul>
 
 <div class="diagram">
 <svg viewBox="0 0 560 210" role="img" aria-label="agent와 tools가 반복 순환하고 agent에서 END로 빠지는 에이전트 루프">
   <defs><marker id="ar5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-    <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/></marker></defs>
+    <path d="M0,0 L8,3 L0,6 Z" fill="#8b949e"/></marker></defs>
   <rect class="pill-box" x="20"  y="48" width="80"  height="34" rx="17"/>
   <text class="node-text" x="60"  y="70">START</text>
   <rect class="node-box" x="190" y="44" width="120" height="42" rx="9"/>
   <text class="node-text" x="250" y="70">agent</text>
   <rect class="node-box" x="400" y="34" width="150" height="62" rx="9"/>
   <text class="node-text" x="475" y="58">tools</text>
-  <text x="475" y="78" style="fill:#57606a;font:9px monospace;text-anchor:middle">days_since/write/read/append</text>
+  <text x="475" y="78" style="fill:#8b949e;font:9px monospace;text-anchor:middle">days_since/write/read/append</text>
   <rect class="pill-box" x="200" y="155" width="100" height="34" rx="17"/>
   <text class="node-text" x="250" y="177">END</text>
   <path class="edge" d="M102,65 L186,65" marker-end="url(#ar5)"/>
@@ -419,30 +485,81 @@ graph.add_conditional_edges(START, route,
 </svg>
 </div>
 
-<div class="label">주요 코드</div>
+<div class="sublabel">🔧 도구</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
-<pre><code>@tool
+<pre><code>from datetime import date, datetime
+from pathlib import Path
+
+NOTES_DIR = Path(__file__).parent / "notes"
+
+@tool
 def days_since(date_str: str) -> str:
     """주어진 날짜부터 오늘까지 며칠 지났는지 계산. 'YYYY-MM-DD'."""
     d = datetime.strptime(date_str, "%Y-%m-%d").date()
     return str((date.today() - d).days)
 
-TOOLS = [days_since, write_note, read_note, append_note]   # 도구 4개
-MAX_STEPS = 8                                  # 반복 한도 (안전 가드)
+def _safe_path(filename):              # notes/ 밖 경로 차단
+    NOTES_DIR.mkdir(parents=True, exist_ok=True)
+    target = (NOTES_DIR / filename).resolve()
+    ok = target == NOTES_DIR.resolve() or NOTES_DIR.resolve() in target.parents
+    return target if ok else None
 
-def should_continue(state):                    # 순환 vs 종료 판단
+@tool
+def write_note(filename: str, content: str) -> str:
+    """notes/ 파일에 저장(덮어씀)."""
+    target = _safe_path(filename)
+    if target is None: return "오류: notes/ 밖 경로 불가"
+    target.write_text(content, encoding="utf-8")
+    return f"{filename} 저장 완료"
+
+@tool
+def read_note(filename: str) -> str:
+    """notes/ 파일 읽기."""
+    target = _safe_path(filename)
+    if target is None: return "오류: notes/ 밖 경로 불가"
+    if not target.exists(): return f"'{filename}' 파일이 없습니다."
+    return target.read_text(encoding="utf-8")
+
+@tool
+def append_note(filename: str, content: str) -> str:
+    """notes/ 파일에 '새 줄'로 덧붙임 (LLM이 개행 빠뜨려도 보장)."""
+    target = _safe_path(filename)
+    if target is None: return "오류: notes/ 밖 경로 불가"
+    existing = target.read_text(encoding="utf-8") if target.exists() else ""
+    prefix = "\n" if existing and not existing.endswith("\n") else ""
+    with target.open("a", encoding="utf-8") as f:
+        f.write(prefix + content)
+    return f"{filename} 에 추가 완료"</code></pre>
+</div>
+
+<div class="sublabel">🔀 그래프</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code>TOOLS = [days_since, write_note, read_note, append_note]
+MAX_STEPS = 8
+
+def agent(state):
+    log_messages(state["messages"])
+    llm = get_llm().bind_tools(TOOLS)
+    return {"messages": [llm.invoke(state["messages"])],
+            "steps": state.get("steps", 0) + 1}
+
+def should_continue(state):            # 순환 vs 종료 판단
     last = state["messages"][-1]
-    if not last.tool_calls:   return END       # 도구 그만 부름 -> 종료
-    if state["steps"] >= MAX_STEPS: return END # 한도 도달 -> 강제 종료
-    return "tools"                             # 계속 순환
+    if not last.tool_calls:         return END   # 도구 그만 부름 -> 종료
+    if state["steps"] >= MAX_STEPS: return END   # 한도 도달 -> 강제 종료
+    return "tools"
 
 graph.add_node("tools", ToolNode(TOOLS))
 graph.add_conditional_edges("agent", should_continue, {"tools": "tools", END: END})
-graph.add_edge("tools", "agent")               # 순환 루프
+graph.add_edge("tools", "agent")       # 순환 루프</code></pre>
+</div>
 
-# 실행: LLM 지식(출시일) + 도구(날짜계산) + 파일을 조합한 멀티스텝 요청
-app.invoke({"messages": [HumanMessage(
+<div class="sublabel">💬 프롬프트</div>
+<div class="code-wrap">
+  <button class="copy-btn">복사</button>
+<pre><code>app.invoke({"messages": [HumanMessage(
     "LangGraph 출시일을 release.txt에 '랭그래프 출시일: YYYY-MM-DD'로 저장하고, "
     "다시 읽어 오늘까지 며칠 지났는지 계산해 줄바꿔 "
     "'랭그래프가 출시된지 N일 지남'으로 덧붙여줘.")],
