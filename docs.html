@@ -117,6 +117,7 @@
   <li>LLM: <code>LLM_PROFILE</code>로 전환 — <code>test</code>(OpenAI gpt-4o-mini) / <code>endpoint</code>(회사 Qwen)</li>
   <li>모두 OpenAI 호환 <code>ChatOpenAI</code> 사용 → 코드 변경 없이 모델만 교체</li>
   <li>각 <code>stepN_*.py</code> 단독 실행 가능</li>
+  <li>모든 단계는 LLM 호출 전 <strong>보내는 프롬프트를 로그로 출력</strong>(<code>log_messages</code>) — 뭘 요청하는지 바로 확인 가능</li>
 </ul>
 
 <div class="toc">
@@ -263,7 +264,9 @@ graph.add_edge("summarize", "translate")   # State 자동 전달</code></pre>
 <!-- ============ STEP 3 ============ -->
 <h2 id="step3">Step 3 — tool calling <span class="tag">도구 1개</span></h2>
 <ul>
-  <li>LLM이 도구(calculator)를 호출하고 결과를 이어받음</li>
+  <li>LLM이 도구(<code>concat_numbers</code>)를 호출하고 결과를 이어받음</li>
+  <li>도구는 일부러 단순하게 — 두 숫자를 <strong>더하지 않고 문자처럼 이어 붙임</strong> (3, 2 → "32")</li>
+  <li>LLM이 스스로 계산하면 "5"라고 답하지만 도구를 쓰면 "32" → <strong>도구를 반드시 거쳐야</strong> 함</li>
   <li>흐름: <code>bind_tools</code> → <code>tool_calls</code> 생성 → 도구 실행 → <code>ToolMessage</code> → 최종 답변</li>
   <li>수동 2노드(agent / tools)로 흐름을 드러냄</li>
 </ul>
@@ -296,8 +299,14 @@ graph.add_edge("summarize", "translate")   # State 자동 전달</code></pre>
 <div class="label">주요 코드</div>
 <div class="code-wrap">
   <button class="copy-btn">복사</button>
-<pre><code>def agent(state):
-    llm = get_llm().bind_tools([calculator])      # 도구 바인딩
+<pre><code>@tool
+def concat_numbers(a: int, b: int) -> str:
+    """두 숫자를 더하지 않고 문자처럼 이어 붙인다. 예: 3, 2 -> "32"."""
+    return str(a) + str(b)
+
+def agent(state):
+    log_messages(state["messages"])               # 보내는 프롬프트 로그
+    llm = get_llm().bind_tools([concat_numbers])  # 도구 바인딩
     return {"messages": [llm.invoke(state["messages"])]}
 
 def route(state):                                  # 분기 판단
@@ -307,13 +316,16 @@ def route(state):                                  # 분기 판단
 graph.add_conditional_edges("agent", route, {"tools": "tools", END: END})
 graph.add_edge("tools", "agent")                   # 결과를 다시 LLM에게
 
-# 실행: 계산이 필요한 질문 -> LLM이 calculator 호출
-app.invoke({"messages": [HumanMessage("123 곱하기 7은 얼마야?")]})</code></pre>
+# 실행: "합쳐줘" -> LLM이 concat_numbers(3, 2) 호출
+app.invoke({"messages": [HumanMessage("3이랑 2를 합쳐줘.")]})</code></pre>
 </div>
 
 <p class="run">실행: <code>python step3_tool.py</code></p>
 <div class="expected"><div class="label">기대 출력</div>
-<pre>"123 곱하기 7" → 861 이 포함된 답변</pre></div>
+<pre>===== [LLM 요청] =====        ← 보내는 프롬프트가 로그로 찍힘
+[Human] 3이랑 2를 합쳐줘.
+======================
+"3과 2를 합치면 32 입니다" 같은 답변 (5가 아님)</pre></div>
 
 <!-- ============ STEP 4 ============ -->
 <h2 id="step4">Step 4 — 조건부 분기 <span class="tag">라우팅</span></h2>

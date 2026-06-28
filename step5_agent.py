@@ -13,7 +13,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm, configure_from_cli
+from llm import get_llm, configure_from_cli, log_messages
 from tools import calculator, write_note, read_note
 
 TOOLS = [calculator, write_note, read_note]
@@ -27,6 +27,7 @@ class State(TypedDict):
 
 def agent(state: State) -> dict:
     """도구가 바인딩된 LLM 호출 + 호출 횟수 증가."""
+    log_messages(state["messages"])  # LLM에 보내는 프롬프트 로그
     llm = get_llm().bind_tools(TOOLS)
     return {
         "messages": [llm.invoke(state["messages"])],

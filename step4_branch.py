@@ -10,7 +10,7 @@ from typing import TypedDict
 from langgraph.graph import START, END, StateGraph
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm, configure_from_cli
+from llm import get_llm, configure_from_cli, log_messages
 from tools import calculator
 
 
@@ -40,7 +40,9 @@ def calc_node(state: State) -> dict:
 def answer_node(state: State) -> dict:
     """일반 질문은 LLM이 답한다."""
     llm = get_llm()
-    resp = llm.invoke([HumanMessage(content=state["question"])])
+    messages = [HumanMessage(content=state["question"])]
+    log_messages(messages)  # LLM에 보내는 프롬프트 로그
+    resp = llm.invoke(messages)
     return {"answer": resp.content}
 
 

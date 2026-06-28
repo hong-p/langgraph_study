@@ -81,6 +81,15 @@ def get_llm(
     )
 
 
+def log_messages(messages, tag: str = "LLM 요청") -> None:
+    """LLM에 보내는 메시지(프롬프트)를 보기 좋게 로그로 출력한다."""
+    print(f"\n===== [{tag}] =====")
+    for m in messages:
+        role = type(m).__name__.replace("Message", "") or "Msg"
+        print(f"[{role}] {getattr(m, 'content', '')}")
+    print("=" * 22)
+
+
 def add_llm_args(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
     """step 스크립트가 공통으로 받는 LLM CLI 인자를 등록한다."""
     g = parser.add_argument_group("LLM 설정 (없으면 .env 사용)")

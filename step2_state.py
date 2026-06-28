@@ -8,7 +8,7 @@ from typing import TypedDict
 from langgraph.graph import START, END, StateGraph
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm, configure_from_cli
+from llm import get_llm, configure_from_cli, log_messages
 
 
 class State(TypedDict):
@@ -21,7 +21,9 @@ def summarize(state: State) -> dict:
     """원문을 한 문장으로 요약해 summary에 저장한다."""
     llm = get_llm()
     prompt = f"다음 글을 한국어 한 문장으로 요약해줘:\n\n{state['text']}"
-    resp = llm.invoke([HumanMessage(content=prompt)])
+    messages = [HumanMessage(content=prompt)]
+    log_messages(messages, tag="summarize 요청")  # 프롬프트 로그
+    resp = llm.invoke(messages)
     return {"summary": resp.content}
 
 
@@ -29,7 +31,9 @@ def translate(state: State) -> dict:
     """summary(앞 노드 결과)를 영어로 번역해 translated에 저장한다."""
     llm = get_llm()
     prompt = f"다음 한국어 문장을 영어로 번역해줘:\n\n{state['summary']}"
-    resp = llm.invoke([HumanMessage(content=prompt)])
+    messages = [HumanMessage(content=prompt)]
+    log_messages(messages, tag="translate 요청")  # 프롬프트 로그
+    resp = llm.invoke(messages)
     return {"translated": resp.content}
 
 

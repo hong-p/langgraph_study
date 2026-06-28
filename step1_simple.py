@@ -9,7 +9,7 @@ from langgraph.graph import START, END, StateGraph
 from langgraph.graph.message import add_messages
 from langchain_core.messages import HumanMessage
 
-from llm import get_llm, configure_from_cli
+from llm import get_llm, configure_from_cli, log_messages
 
 
 class State(TypedDict):
@@ -19,6 +19,7 @@ class State(TypedDict):
 
 def call_llm(state: State) -> dict:
     """현재까지의 메시지로 LLM을 호출하고, 응답을 messages에 추가한다."""
+    log_messages(state["messages"])  # LLM에 보내는 프롬프트 로그
     llm = get_llm()
     response = llm.invoke(state["messages"])
     return {"messages": [response]}
